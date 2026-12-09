@@ -1,0 +1,104 @@
+{
+  "name": "Pingmote \u2014 Offline-First Notes, Reminders & Journal",
+  "short_name": "Pingmote",
+  "description": "Calm, customizable offline-first workspace for time-sensitive reminders, quick notes, and daily journaling. Zero accounts, zero tracking.",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
+  "orientation": "any",
+  "background_color": "#F8F6F1",
+  "theme_color": "#F8F6F1",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "productivity",
+    "utilities",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New Reminder",
+      "short_name": "New Ping",
+      "description": "Schedule a time-sensitive reminder",
+      "url": "./index.html#/pings?new=1",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "New Note",
+      "short_name": "New Note",
+      "description": "Jot down a quick note offline",
+      "url": "./index.html#/notes?new=1",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Today's Journal",
+      "short_name": "Journal",
+      "description": "Open today's journal entry",
+      "url": "./index.html#/journal?focus=1",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Quick Search",
+      "short_name": "Search",
+      "description": "Search reminders, notes, and journal",
+      "url": "./index.html#/search?focus=1",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

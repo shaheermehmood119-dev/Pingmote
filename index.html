@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-density="comfortable" data-accent="emerald" data-bg="dots" data-font="sans" data-radius="balanced">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Pingmote — Offline-First Notes, Reminders &amp; Journal</title>
+<meta name="description" content="Pingmote is a calm, customizable 100% offline-first PWA for time-sensitive reminders, quick notes and daily reflective journaling. No accounts, no servers, no tracking." />
+<meta name="author" content="Pingmote" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#F8F6F1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Pingmote" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+<link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<link rel="stylesheet" href="./styles.css" />
+<script>
+/* Pre-paint theme & personalization resolution for zero flash on startup */
+(function () {
+  try {
+    var s = JSON.parse(localStorage.getItem('pingmote_ls_settings') || localStorage.getItem('pageping_ls_settings') || 'null');
+    if (!s) return;
+    var root = document.documentElement;
+    var theme = s.theme || 'light';
+    if (theme === 'system') {
+      theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    root.setAttribute('data-theme', theme);
+    if (s.density) root.setAttribute('data-density', s.density);
+    if (s.accent) root.setAttribute('data-accent', s.accent);
+    if (s.bgPattern) root.setAttribute('data-bg', s.bgPattern);
+    if (s.fontStyle) root.setAttribute('data-font', s.fontStyle);
+    if (s.radiusStyle) root.setAttribute('data-radius', s.radiusStyle);
+    if (s.showShortcuts === false) root.setAttribute('data-shortcuts', 'hidden');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0C0D10' : '#F8F6F1');
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<a class="skip-link" href="#view">Skip to main content</a>
+
+<!-- ============================ ICON SPRITE ============================ -->
+<svg style="display:none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-today" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 14.5h2M11 14.5h2M14.5 14.5h2M7.5 18h2M11 18h2"/>
+  </symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 8.5a6 6 0 1 0-12 0c0 5.2-2.5 7.5-2.5 7.5h17S18 13.7 18 8.5"/><path d="M13.8 19.4a2.1 2.1 0 0 1-3.6 0"/>
+  </symbol>
+  <symbol id="i-ping" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="2.6"/><path d="M8.1 8.1a5.5 5.5 0 0 0 0 7.8"/><path d="M15.9 8.1a5.5 5.5 0 0 1 0 7.8"/><path d="M5.2 5.2a9.6 9.6 0 0 0 0 13.6"/><path d="M18.8 5.2a9.6 9.6 0 0 1 0 13.6"/>
+  </symbol>
+  <symbol id="i-journal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 3.5h11.5A1.5 1.5 0 0 1 19 5v14a1.5 1.5 0 0 1-1.5 1.5H6.5A2.5 2.5 0 0 1 4 18V5.5a2 2 0 0 1 2-2Z"/><path d="M8 8h7M8 12h7M8 16h4"/><path d="M4 18a2.5 2.5 0 0 1 2.5-2.5"/>
+  </symbol>
+  <symbol id="i-notes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.5h17M9.5 9.5v11"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8 20.5 20.5"/>
+  </symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/><path d="M19.4 14.6a1.5 1.5 0 0 0 .3 1.7l.1.1a1.9 1.9 0 1 1-2.7 2.7l-.1-.1a1.5 1.5 0 0 0-1.7-.3 1.5 1.5 0 0 0-.9 1.4v.3a1.9 1.9 0 1 1-3.8 0v-.2a1.5 1.5 0 0 0-1-1.4 1.5 1.5 0 0 0-1.7.3l-.1.1a1.9 1.9 0 1 1-2.7-2.7l.1-.1a1.5 1.5 0 0 0 .3-1.7 1.5 1.5 0 0 0-1.4-.9h-.3a1.9 1.9 0 1 1 0-3.8h.2a1.5 1.5 0 0 0 1.4-1 1.5 1.5 0 0 0-.3-1.7l-.1-.1a1.9 1.9 0 1 1 2.7-2.7l.1.1a1.5 1.5 0 0 0 1.7.3h.1a1.5 1.5 0 0 0 .9-1.4v-.3a1.9 1.9 0 1 1 3.8 0v.2a1.5 1.5 0 0 0 .9 1.4 1.5 1.5 0 0 0 1.7-.3l.1-.1a1.9 1.9 0 1 1 2.7 2.7l-.1.1a1.5 1.5 0 0 0-.3 1.7v.1a1.5 1.5 0 0 0 1.4.9h.3a1.9 1.9 0 1 1 0 3.8h-.2a1.5 1.5 0 0 0-1.4.9Z"/>
+  </symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>
+  </symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 5v14M5 12h14"/>
+  </symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14.5 5 8 12l6.5 7"/>
+  </symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9.5 5 16 12l-6.5 7"/>
+  </symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 9.5 12 15.5 18 9.5"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.8 12.6 9.4 17 19.2 7"/>
+  </symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/>
+  </symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 21.5s7-6.3 7-11.2a7 7 0 1 0-14 0c0 4.9 7 11.2 7 11.2Z"/><circle cx="12" cy="10" r="2.4"/>
+  </symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 6.5h16M10 11v6M14 11v6M6.5 6.5 7.5 20h9l1-13.5M9.5 6.5V4h5v2.5"/>
+  </symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="4" width="18" height="4.5" rx="1.5"/><path d="M5 8.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V8.5M10 12.5h4"/>
+  </symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5v-1A1.5 1.5 0 0 0 14 3H5.5A1.5 1.5 0 0 0 4 4.5V14a1.5 1.5 0 0 0 1.5 1.5h1"/>
+  </symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 6l12 12M18 6 6 18"/>
+  </symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 12h15M13 6l6 6-6 6"/>
+  </symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 4h4v4M4 20 20 4"/><path d="M16 20h4v-4M4 4l16 16"/>
+  </symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 21.5a5.8 5.8 0 0 0 5.8-5.8c0-3.9-2.9-5.8-4.4-8.7-.5 1.9-1.4 2.9-2.4 3.4-1.5.8-2.8 1.9-2.8 4.6A5.8 5.8 0 0 0 12 21.5Z"/>
+  </symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3.5v11M7.5 10 12 14.5 16.5 10M4.5 20h15"/>
+  </symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 15.5v-11M7.5 9 12 4.5 16.5 9M4.5 20h15"/>
+  </symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3.5V9h-5.5"/>
+  </symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3.5"/>
+  </symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.5 11.4V5A1.5 1.5 0 0 1 5 3.5h6.4L21 13.1 13.1 21 3.5 11.4Z"/><circle cx="7.6" cy="7.6" r="1.3"/>
+  </symbol>
+  <symbol id="i-checklist" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="4.5" width="6" height="6" rx="1.5"/><path d="M5 7.5 6.3 8.8 8.3 6.3"/><path d="M12.5 7.5h8"/>
+    <rect x="3.5" y="13.5" width="6" height="6" rx="1.5"/><path d="M12.5 16.5h8"/>
+  </symbol>
+  <symbol id="i-bullet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9.5 6.5h10.5M9.5 12h10.5M9.5 17.5h10.5"/><circle cx="5" cy="6.5" r="1.25" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.25" fill="currentColor" stroke="none"/><circle cx="5" cy="17.5" r="1.25" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-divider" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.5 12h17M7.5 7h9M7.5 17h9"/>
+  </symbol>
+  <symbol id="i-bold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.5 4.5h6a3.75 3.75 0 0 1 0 7.5h-6zM6.5 12h7a3.75 3.75 0 0 1 0 7.5h-7z"/>
+  </symbol>
+  <symbol id="i-italic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.5 5h6M7.5 19h6M13.5 5l-3 14"/>
+  </symbol>
+  <symbol id="i-h2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.5 5.5v13M13.5 5.5v13M4.5 12h9M17 10.5h2.5v8"/>
+  </symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 9.5v5h3.4L12 18.8V5.2L7.4 9.5z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6"/>
+  </symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/>
+  </symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3.2 13.9 9 19.8 11 13.9 13 12 18.8 10.1 13 4.2 11 10.1 9z"/><path d="M18.5 3.5v3M17 5h3"/>
+  </symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3.5 21 8l-9 4.5L3 8z"/><path d="M3 12.5 12 17l9-4.5"/>
+  </symbol>
+  <symbol id="i-install" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="3" width="16" height="18" rx="3"/><path d="M12 8v7M9 12.5 12 15.5l3-3"/>
+  </symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="var(--surface)"/><circle cx="15" cy="17" r="2.5" fill="var(--surface)"/>
+  </symbol>
+
+  <!-- Empty-state line art -->
+  <symbol id="art-empty-pings" viewBox="0 0 120 90">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M45 55h30l-4.5-6.5V38a10.5 10.5 0 0 0-21 0v10.5z"/>
+      <path d="M55 62.5a5 5 0 0 0 10 0"/>
+      <path d="M27.5 38a22 22 0 0 1 4.5-12.5" opacity=".45"/>
+      <path d="M92.5 38a22 22 0 0 0-4.5-12.5" opacity=".45"/>
+    </g>
+    <circle cx="88" cy="30" r="7.5" fill="var(--accent)" opacity=".16"/>
+    <circle cx="88" cy="30" r="3.4" fill="var(--accent)"/>
+    <rect x="20" y="68" width="80" height="1.6" fill="currentColor" opacity=".22"/>
+    <rect x="34" y="75" width="52" height="1.6" fill="currentColor" opacity=".13"/>
+  </symbol>
+  <symbol id="art-empty-journal" viewBox="0 0 120 90">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M28 18h38l16 16v38a4 4 0 0 1-4 4H28a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4z"/>
+      <path d="M66 18v16h16"/>
+      <path d="M36 44h30M36 54h30M36 64h18"/>
+    </g>
+    <path d="M72 62 86 48l6 6-14 14-8.5 2z" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="art-empty-notes" viewBox="0 0 120 90">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+      <rect x="12" y="16" width="42" height="58" rx="5"/>
+      <rect x="62" y="12" width="44" height="30" rx="5"/>
+      <rect x="62" y="50" width="44" height="24" rx="5"/>
+    </g>
+    <g stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".42">
+      <path d="M21 30h26M21 39h19M21 48h23M71 24h26M71 32h15M71 61h26M71 67h17"/>
+    </g>
+    <circle cx="58" cy="46" r="4.6" fill="var(--accent)"/>
+  </symbol>
+  <symbol id="art-empty-search" viewBox="0 0 120 90">
+    <circle cx="52" cy="40" r="21" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M67.5 55.5 84 72" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    <path d="M44 34h16M44 42h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".4"/>
+    <circle cx="52" cy="40" r="26.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 5" opacity=".3"/>
+  </symbol>
+</svg>
+
+<!-- ============================ APP SHELL ============================ -->
+<div class="app" id="app">
+
+  <!-- ---------- Desktop rail ---------- -->
+  <aside class="rail" id="rail" aria-label="Primary navigation">
+    <div class="rail-brand">
+      <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text">
+        <span class="brand-name" id="brand-name">Pingmote</span>
+        <span class="brand-status">
+          <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+          <span id="status-text">OFFLINE READY</span>
+        </span>
+      </span>
+      <button class="rail-theme" id="theme-toggle-rail" type="button" aria-label="Toggle colour theme" title="Toggle theme"></button>
+    </div>
+
+    <button class="rail-collapse" id="rail-collapse" type="button" aria-label="Collapse navigation rail" title="Collapse rail"></button>
+
+    <nav class="rail-nav" id="rail-nav" aria-label="Views">
+      <button class="nav-item" type="button" data-nav="today"><span class="nav-ico"></span><span class="nav-label">Today</span><span class="nav-key mono">T</span></button>
+      <button class="nav-item" type="button" data-nav="pings"><span class="nav-ico"></span><span class="nav-label">Reminders</span><span class="nav-key mono">R</span></button>
+      <button class="nav-item" type="button" data-nav="journal" id="nav-journal"><span class="nav-ico"></span><span class="nav-label">Journal</span><span class="nav-key mono">J</span></button>
+      <button class="nav-item" type="button" data-nav="notes" id="nav-notes"><span class="nav-ico"></span><span class="nav-label">Notes</span><span class="nav-key mono">N</span></button>
+      <button class="nav-item" type="button" data-nav="search"><span class="nav-ico"></span><span class="nav-label">Search</span><span class="nav-key mono">K</span></button>
+      <button class="nav-item" type="button" data-nav="settings"><span class="nav-ico"></span><span class="nav-label">Customize</span><span class="nav-key mono">S</span></button>
+    </nav>
+
+    <div class="rail-foot">
+      <button class="install-pill" id="install-btn-rail" type="button" hidden>
+        <span class="install-pill-ico" id="install-ico-rail"></span>
+        <span class="install-pill-text">Install App</span>
+      </button>
+      <button class="storage-pill" id="storage-pill" type="button" title="Local storage status — click for details">
+        <span class="pill-dot" aria-hidden="true"></span>
+        <span class="pill-text">
+          <span class="pill-title mono" id="storage-label">Local store</span>
+          <span class="pill-sub mono" id="storage-sub">IndexedDB</span>
+        </span>
+      </button>
+      <p class="suite-sig">Pingmote • Offline-First Productivity</p>
+    </div>
+  </aside>
+
+  <!-- ---------- Workspace ---------- -->
+  <div class="workspace" id="workspace">
+    <header class="topbar" id="topbar">
+      <h1 class="topbar-title" id="topbar-title">Today</h1>
+      <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm" id="install-btn-top" type="button" hidden>Install</button>
+        <button class="icon-btn" id="topbar-search" type="button" aria-label="Open search"></button>
+        <button class="icon-btn" id="topbar-settings" type="button" aria-label="Customize and settings"></button>
+        <button class="icon-btn" id="theme-toggle-top" type="button" aria-label="Toggle colour theme"></button>
+      </div>
+    </header>
+
+    <main class="view" id="view" tabindex="-1"></main>
+
+    <footer class="app-foot">
+      <span class="mono" id="foot-build">Pingmote v2.1 • Offline-First Productivity Suite</span>
+    </footer>
+  </div>
+
+  <!-- ---------- Mobile bottom nav ---------- -->
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Primary">
+    <button class="bn-item" type="button" data-nav="today"><span class="bn-ico"></span><span class="bn-label">Today</span></button>
+    <button class="bn-item" type="button" data-nav="pings"><span class="bn-ico"></span><span class="bn-label">Reminders</span></button>
+    <button class="bn-fab" id="bn-fab" type="button" aria-label="Quick add"></button>
+    <button class="bn-item" type="button" data-nav="journal" id="bn-journal"><span class="bn-ico"></span><span class="bn-label">Journal</span></button>
+    <button class="bn-item" type="button" data-nav="notes" id="bn-notes"><span class="bn-ico"></span><span class="bn-label">Notes</span></button>
+  </nav>
+</div>
+
+<!-- ============================ TOASTS ============================ -->
+<div class="toast-stack" id="toast-stack" role="status" aria-live="polite" aria-atomic="false"></div>
+
+<!-- ============================ ACTIVE PING ALERT ============================ -->
+<div class="ping-alert" id="ping-alert" role="alertdialog" aria-live="assertive" hidden>
+  <div class="ping-alert-inner">
+    <span class="ping-alert-pulse" aria-hidden="true"></span>
+    <div class="ping-alert-body">
+      <p class="ping-alert-kicker mono">REMINDER DUE</p>
+      <p class="ping-alert-title" id="ping-alert-title"></p>
+      <p class="ping-alert-meta mono" id="ping-alert-meta"></p>
+    </div>
+    <div class="ping-alert-actions">
+      <button class="btn btn-ghost" type="button" id="ping-alert-snooze">+15m</button>
+      <button class="btn btn-primary" type="button" id="ping-alert-complete">Done</button>
+      <button class="icon-btn icon-btn-quiet" type="button" id="ping-alert-dismiss" aria-label="Dismiss alert"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ COMMAND PALETTE ============================ -->
+<div class="overlay" id="modal-palette" role="dialog" aria-modal="true" aria-labelledby="palette-title" hidden>
+  <div class="palette">
+    <h2 class="sr-only" id="palette-title">Quick actions and search</h2>
+    <div class="palette-head">
+      <span class="palette-ico" id="palette-ico" aria-hidden="true"></span>
+      <input id="palette-input" class="palette-input" type="text" placeholder="Search reminders, notes &amp; journal…"
+             role="combobox" aria-expanded="true" aria-haspopup="listbox" aria-controls="palette-results" aria-autocomplete="list"
+             autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <kbd class="kbd mono">ESC</kbd>
+    </div>
+    <div class="palette-results" id="palette-results" role="listbox" aria-label="Results"></div>
+    <div class="palette-foot">
+      <span class="mono">↑↓ move</span><span class="mono">⏎ select</span><span class="mono">esc close</span>
+      <span class="palette-hint mono" id="palette-hint"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ PING MODAL (SIMPLIFIED) ============================ -->
+<div class="overlay" id="modal-ping" role="dialog" aria-modal="true" aria-labelledby="ping-modal-title" hidden>
+  <div class="modal modal-md">
+    <header class="modal-head">
+      <h2 id="ping-modal-title">New Reminder</h2>
+      <button class="icon-btn" type="button" data-close="modal-ping" aria-label="Close"></button>
+    </header>
+    <form class="modal-body" id="ping-form" novalidate>
+      <label class="field">
+        <span class="field-label">What do you want to remember?</span>
+        <input class="input" id="ping-title" type="text" placeholder="e.g. Call dentist, Submit report…" autocomplete="off" required />
+      </label>
+
+      <div class="field">
+        <span class="field-label">Quick time</span>
+        <div class="chip-row" id="ping-quicktimes">
+          <button class="chip" type="button" data-quick="+30m">In 30m</button>
+          <button class="chip" type="button" data-quick="+1h">In 1 hr</button>
+          <button class="chip" type="button" data-quick="tonight">Tonight 8 PM</button>
+          <button class="chip" type="button" data-quick="tomorrow9">Tomorrow 9 AM</button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="field-label">Date</span>
+          <input class="input mono" id="ping-date" type="date" />
+        </label>
+        <label class="field">
+          <span class="field-label">Time</span>
+          <input class="input mono" id="ping-time" type="time" step="60" />
+        </label>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Priority</span>
+        <div class="seg" id="ping-priority" role="group" aria-label="Priority">
+          <button class="seg-btn" type="button" data-priority="low">Low</button>
+          <button class="seg-btn" type="button" data-priority="medium">Normal</button>
+          <button class="seg-btn" type="button" data-priority="high">Important</button>
+        </div>
+      </div>
+
+      <details class="more-details" id="ping-more">
+        <summary class="more-summary">More options (repeat, tags, notes)</summary>
+        <div class="more-body">
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">Repeat</span>
+              <select class="input select" id="ping-recurrence">
+                <option value="none">One-time</option>
+                <option value="daily">Every day</option>
+                <option value="weekdays">Weekdays (Mon–Fri)</option>
+                <option value="weekly">Every week</option>
+                <option value="monthly">Every month</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Tags</span>
+              <input class="input" id="ping-tags" type="text" placeholder="work, personal" autocomplete="off" />
+            </label>
+          </div>
+          <label class="field" style="margin-bottom:0">
+            <span class="field-label">Extra notes</span>
+            <textarea class="input textarea" id="ping-notes" rows="2" placeholder="Optional details…"></textarea>
+          </label>
+        </div>
+      </details>
+
+      <footer class="modal-foot">
+        <button class="btn btn-danger-ghost" type="button" id="ping-delete" hidden>Delete</button>
+        <button class="btn btn-ghost" type="button" id="ping-reopen" hidden>Reopen</button>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost" type="button" data-close="modal-ping">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="ping-submit">Save Reminder</button>
+      </footer>
+    </form>
+  </div>
+</div>
+
+<!-- ============================ NOTE MODAL (STREAMLINED) ============================ -->
+<div class="overlay" id="modal-note" role="dialog" aria-modal="true" aria-labelledby="note-modal-title" hidden>
+  <div class="modal modal-md">
+    <header class="modal-head">
+      <h2 id="note-modal-title">Note</h2>
+      <div class="modal-head-actions">
+        <button class="btn btn-ghost btn-sm" type="button" id="note-toggle-preview">Checklist View</button>
+        <button class="icon-btn" type="button" id="note-pin" aria-label="Pin note" title="Pin to top"></button>
+        <button class="icon-btn" type="button" id="note-trash" aria-label="Move to trash" title="Move to trash"></button>
+        <button class="icon-btn" type="button" data-close="modal-note" aria-label="Close"></button>
+      </div>
+    </header>
+    <div class="modal-body">
+      <div class="note-editor-col">
+        <input class="input input-title" id="note-title" type="text" placeholder="Title" autocomplete="off" />
+        <textarea class="input textarea note-textarea" id="note-body" placeholder="Write a note…"></textarea>
+        <div class="note-preview" id="note-preview" hidden></div>
+
+        <div class="note-meta-row">
+          <input class="input input-tag" id="note-tags" type="text" placeholder="Tags (e.g. ideas, work)" autocomplete="off" />
+          <div class="swatch-row" id="note-color" role="group" aria-label="Note accent colour">
+            <button class="swatch" type="button" data-color="default" aria-label="Neutral"></button>
+            <button class="swatch" type="button" data-color="amber" aria-label="Amber"></button>
+            <button class="swatch" type="button" data-color="blue" aria-label="Blue"></button>
+            <button class="swatch" type="button" data-color="emerald" aria-label="Emerald"></button>
+            <button class="swatch" type="button" data-color="rose" aria-label="Rose"></button>
+          </div>
+        </div>
+
+        <div class="note-quick-links">
+          <button class="btn btn-ghost btn-sm" type="button" id="note-promote">Turn into Reminder</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="note-append-journal">Send to Journal</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="note-duplicate">Duplicate</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="note-archive">Archive</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="note-restore" hidden>Restore</button>
+          <button class="btn btn-danger-ghost btn-sm" type="button" id="note-delete-forever" hidden>Delete Forever</button>
+          <span class="spacer"></span>
+          <span class="save-badge mono" id="note-save-badge">Saved locally</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ PERSONALIZE WIZARD MODAL ============================ -->
+<div class="overlay" id="modal-personalize" role="dialog" aria-modal="true" aria-labelledby="personalize-title" hidden>
+  <div class="modal modal-md">
+    <header class="modal-head">
+      <h2 id="personalize-title">Make Pingmote Yours</h2>
+      <button class="icon-btn" type="button" data-close="modal-personalize" aria-label="Close"></button>
+    </header>
+    <div class="modal-body" id="personalize-body"></div>
+  </div>
+</div>
+
+<!-- ============================ CONFIRM MODAL ============================ -->
+<div class="overlay" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+  <div class="modal modal-sm">
+    <header class="modal-head">
+      <h2 id="confirm-title">Confirm</h2>
+      <button class="icon-btn" type="button" data-close="modal-confirm" aria-label="Close"></button>
+    </header>
+    <div class="modal-body">
+      <p class="confirm-text" id="confirm-text"></p>
+      <p class="confirm-note mono" id="confirm-note"></p>
+      <footer class="modal-foot">
+        <button class="btn btn-ghost" type="button" id="confirm-secondary" hidden></button>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost" type="button" id="confirm-cancel">Cancel</button>
+        <button class="btn btn-primary" type="button" id="confirm-ok">Confirm</button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="file-input" accept="application/json,.json" hidden />
+
+<script src="./db.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
